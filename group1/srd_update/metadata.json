@@ -1,0 +1,23 @@
+{
+  "source_file": "Companies_and_staggered_returns_as of_2026-10-21.xlsx",
+  "source_sha256": "3b341c93c7337415b91478153230822efde35051cd07a471d1b3ccfe0d5b250e",
+  "stagger": "stagger_1",
+  "stock_count": 40,
+  "source_observations": 80,
+  "shared_observations": 71,
+  "source_start": "2020-09-02",
+  "source_end": "2026-09-23",
+  "common_start": "2021-05-12",
+  "common_end": "2026-09-23",
+  "missing_by_ticker": {
+    "DOCN": 9
+  },
+  "method": "Sample covariance of supplied time-weighted four-week log returns, on shared complete dates; denominator n-1. No second weighting or annualization.",
+  "minimum_eigenvalue": 0.00017833967025645674,
+  "holdings_source": "Group1_MaxSR_Initial_Investment.xlsx",
+  "holdings_sha256": "db61978a0a121b0a980da68bdf8dd102344d7cf6bade0b7068505461edf495fb",
+  "holdings_basis": "Submitted Initial Investment!A10:G49 shares and B58 cash; fixed shares and cash, with no subsequent trades assumed.",
+  "holdings_cutoff": "2026-10-21",
+  "latest_price_date": "2026-10-16",
+  "october_21_valuation": "Unavailable: supplied weekly prices contain Fridays only."
+}

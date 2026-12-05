@@ -1,5 +1,15 @@
 # Group 1 stock factor analysis
 
+## December SRD update
+
+`srd_update/group1_srd_covariance_and_holdings.xlsx` contains the updated Group 1 40-by-40 SRD covariance matrix and the initial portfolio's weekly holdings. The professor's October 21 source workbook marks nine company rows for exclusion: six duplicate rows and CME, MRNA and UPST. The retained universe matches the 40 initial holdings.
+
+The matrix is sample covariance of the supplied stagger-1 time-weighted four-week log returns. Each raw return is multiplied by its supplied time weight once. It is not a factor-residual covariance, and it is not annualized. There are 80 source return dates, September 2, 2020 through September 23, 2026. DOCN lacks the first nine, leaving 71 shared dates from May 12, 2021; covariance uses denominator 70. Missing returns are not replaced with zeros, pairwise deletion is not used, and time weights are not renormalized after filtering. The complete-case matrix is positive definite. The source filename's October 21 date is not the ending date of stagger_1.
+
+Holdings use the submitted `Group1_MaxSR_Initial_Investment.xlsx`, Initial Investment shares and cash, with prices from its Weekly Prices sheet. Shares and cash are held fixed. There are seven weekly Friday valuations through October 16 on or before the requested October 21 cutoff. October 21 values and weights cannot be supplied without October 21 prices; later Friday prices are not backdated. These calculations do not replace the initial optimization or perform a rebalance.
+
+Rebuild extracted data with `python group1/prepare_srd_update.py <updated_returns_workbook> <submitted_initial_investment_workbook>`. Then run `build_srd_workbook.mjs` with `srd_update/workbook_data.json` and an output XLSX path using a Node environment containing `@oai/artifact-tool`. The builder verifies all 1,600 covariance entries against the independent calculation, tests input recalculation, and checks cash and weekly weight reconciliation. Source hashes and sample details are in `srd_update/metadata.json`.
+
 ## XRD portfolio optimization
 
 `portfolio_results/group1_xrd_maxsr.xlsx` contains the three maximum-Sharpe portfolios, their efficient frontiers, whole-share purchases and weekly performance. It uses the professor's yellow-heading XRD covariance matrix, restricted to 40 stocks. CME, MRNA and UPST were excluded at the user's direction because the official expected-return table omitted them. The remaining covariance submatrix is positive definite. Source ranges and exclusions are recorded in `portfolio_inputs/sources.json`.
