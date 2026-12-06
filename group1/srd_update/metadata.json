@@ -18,6 +18,6 @@
   "holdings_sha256": "db61978a0a121b0a980da68bdf8dd102344d7cf6bade0b7068505461edf495fb",
   "holdings_basis": "Submitted Initial Investment!A10:G49 shares and B58 cash; fixed shares and cash, with no subsequent trades assumed.",
   "holdings_cutoff": "2026-10-21",
-  "latest_price_date": "2026-10-16",
-  "october_21_valuation": "Unavailable: supplied weekly prices contain Fridays only."
+  "latest_price_date": "2026-10-21",
+  "october_21_valuation": "Class-basis adjusted prices extended using Yahoo October 16-to-21 adjusted-price ratios."
 }

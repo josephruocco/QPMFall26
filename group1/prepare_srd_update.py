@@ -12,7 +12,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 
 
-def prepare(source, investment_source, output):
+def prepare(source, investment_source, output, yahoo_directory=None):
     book = openpyxl.load_workbook(source, data_only=True)
     companies = book['Companies']
     records, exclusions = [], []
@@ -63,6 +63,14 @@ def prepare(source, investment_source, output):
                           for r in price_rows], columns=tickers,
                           index=pd.to_datetime([px_sheet.cell(r,1).value for r in price_rows]))
     prices = prices.loc[:'2026-10-21']
+    yahoo = None
+    if yahoo_directory:
+        bridge = pd.read_csv(yahoo_directory/'october21_bridge.csv',index_col='ticker').loc[tickers]
+        yahoo_meta = json.loads((yahoo_directory/'sources.json').read_text())
+        assert yahoo_meta['target_date'] == '2026-10-21'
+        np.testing.assert_allclose(bridge.class_oct16,prices.loc['2026-10-16'],rtol=1e-12)
+        prices.loc[pd.Timestamp('2026-10-21')] = bridge.class_basis_oct21
+        yahoo = dict(comparison=bridge.reset_index().to_dict(orient='records'),metadata=yahoo_meta)
     assert np.isfinite(prices.to_numpy()).all() and (prices > 0).all().all()
     capital, fee_rate = initial['B3'].value, initial['B4'].value
     cash = initial['B58'].value
@@ -87,7 +95,8 @@ def prepare(source, investment_source, output):
         holdings_sha256=hashlib.sha256(investment_source.read_bytes()).hexdigest(),
         holdings_basis='Submitted Initial Investment!A10:G49 shares and B58 cash; fixed shares and cash, with no subsequent trades assumed.',
         holdings_cutoff='2026-10-21', latest_price_date=str(prices.index[-1].date()),
-        october_21_valuation='Unavailable: supplied weekly prices contain Fridays only.',
+        october_21_valuation=('Class-basis adjusted prices extended using Yahoo October 16-to-21 adjusted-price ratios.'
+                              if yahoo else 'Unavailable: supplied weekly prices contain Fridays only.'),
     )
     output.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(raw,index=dates,columns=tickers).to_csv(output/'raw_returns.csv',index_label='date')
@@ -101,7 +110,7 @@ def prepare(source, investment_source, output):
         raw=[[float(x) if np.isfinite(x) else None for x in row] for row in raw],
         common_indices=np.flatnonzero(complete).tolist(), covariance=covariance.tolist(),
         holdings=holdings.reset_index().to_dict(orient='records'), cash=float(cash),
-        capital=capital, fee_rate=fee_rate,
+        capital=capital, fee_rate=fee_rate, yahoo=yahoo,
         price_dates=[d.strftime('%Y-%m-%d') for d in prices.index], prices=prices.values.tolist())
     (output/'workbook_data.json').write_text(json.dumps(payload,allow_nan=False)+'\n')
     print(json.dumps(metadata,indent=2))
@@ -112,5 +121,6 @@ if __name__ == '__main__':
     parser.add_argument('source',type=Path)
     parser.add_argument('investment_source',type=Path)
     parser.add_argument('--output',type=Path,default=HERE/'srd_update')
+    parser.add_argument('--yahoo-directory',type=Path)
     args = parser.parse_args()
-    prepare(args.source,args.investment_source,args.output)
+    prepare(args.source,args.investment_source,args.output,args.yahoo_directory)
