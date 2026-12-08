@@ -41,6 +41,10 @@ def preserve(source, calculated, destination):
                             xf=copy.deepcopy(xfs[style]);xf.set('fillId',str(fill_id));xf.set('applyFill','1')
                             highlights[style]=len(xfs);xfs.append(xf)
                         c.set('s',str(highlights[style]));changes.append(address)
+                        # Corrected starting holdings can be linked formulas;
+                        # a changed holding must become the new input value.
+                        prior_formula=c.find(Q('f'))
+                        if prior_formula is not None:c.remove(prior_formula)
                 # Preserve original formulas and replace only their calculated results.
                 for child in list(c):
                     if child.tag in {Q('v'),Q('is')}:c.remove(child)

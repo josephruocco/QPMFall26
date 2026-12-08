@@ -95,7 +95,7 @@ def run(source, output):
         zero_holdings=int((final==0).sum()),
         method='Sequential 1-basis-point funded swaps, ranked by current holding inefficiency. Buy only Buy/Strong Buy and sell only Sell/Strong Sell. Recalculate after every accepted trade.',
         stopping_rule='Stop when no currently eligible pair improves efficiency with a trade of at most one basis point. This is not a global optimum.',
-        source_issue='Holdings G uses AVERAGE(C:E), and N uses AVERAGE(J:L): Groups 1-3 only. Preserved pending professor confirmation.',
+        source_issue='Corrected baseline averages all four September groups, replaces Group 1 with its 4% risk-free initial portfolio, and carries consensus adjusted-close values continuously to October 21. Original October group snapshots remain for comparison.',
         constraints='No short holdings. Purchases capped at 10%. Existing oversized positions may remain but cannot increase. Cash unchanged.',
         source_date_note='Email says October 21. Report date cells say October 30 and are preserved.',
         transaction_cost_note='The supplied efficiency report has no trade-cost deduction. This is a target-weight rebalance, not an executed whole-share trade ledger.',
