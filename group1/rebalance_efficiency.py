@@ -6,7 +6,6 @@ from pathlib import Path
 import numpy as np
 import openpyxl
 import pandas as pd
-from scipy.optimize import minimize, minimize_scalar, linprog
 
 
 def run(source, output):
@@ -40,62 +39,44 @@ def run(source, output):
     for address,key in [('I2','efficiency'),('E57','expected_return'),('F57','volatility'),('D2','sharpe')]:
         assert abs(baseline[key]-s[address].value)<1e-10,(address,baseline[key],s[address].value)
 
-    # Follow the report's inefficiency ranking for an initial sequence of funded swaps.
+    # Make small funded trades in the report's current signal order. Recalculate
+    # after each accepted trade; do not run a portfolio optimizer.
+    strong=float(s['N57'].value)
+    threshold=float(s['P57'].value)
+    increment=0.0001  # One basis point of portfolio weight per decision.
+    def signal(x, holding):
+        if x >= strong: return 'Strong Buy'
+        if x > threshold: return 'Buy'
+        if x <= -strong: return 'Strong Sell' if holding>1e-12 else 'No Sale'
+        if x <= -threshold: return 'Sell' if holding>1e-12 else 'No Sale'
+        return 'Hold'
     w=original.copy()
     steps=[]
-    for step in range(200):
+    for step in range(20000):
         before,ineff=metrics(w)
-        sellers=sorted(np.flatnonzero((w>1e-10)&(ineff<0)),key=lambda i:ineff[i])
-        buyers=sorted(np.flatnonzero((upper-w>1e-10)&(ineff>0)),key=lambda i:-ineff[i])
-        if not sellers or not buyers:
-            break
-        seller,buyer=sellers[0],buyers[0]
-        limit=min(w[seller],upper[buyer]-w[buyer])
-        direction=np.zeros(40); direction[seller]=-1; direction[buyer]=1
-        result=minimize_scalar(lambda amount:-metrics(w+amount*direction)[0]['efficiency'],
-                               bounds=(0,limit),method='bounded',options={'xatol':1e-12})
-        choices=[0,float(result.x),float(limit)]
-        amount=max(choices,key=lambda x:metrics(w+x*direction)[0]['efficiency'])
-        if metrics(w+amount*direction)[0]['efficiency']-before['efficiency']<1e-10:
-            break
-        w += amount*direction
-        steps.append(dict(step=step+1,sell=tickers[seller],buy=tickers[buyer],weight_transferred=amount,
-                          efficiency_before=before['efficiency'],efficiency_after=metrics(w)[0]['efficiency']))
-
-    # Positive-slope efficiency is corr(mu, Sigma*w). The fractional objective
-    # becomes a convex quadratic problem after fixing its positive numerator.
-    centered = sigma-sigma.mean(axis=0)
-    centered /= np.linalg.norm(centered)
-    m = mu-mu.mean(); m /= np.linalg.norm(m)
-    a = centered.T @ m
-    scale = np.linalg.norm(a)
-    a /= scale
-    q = centered.T @ centered
-    # y=w/(a'w). Bounds on w become linear homogeneous inequalities on y.
-    constraint_matrix = upper[:,None]*np.ones((40,40))-budget*np.eye(40)
-    initial = w/(a@w)
-    result=minimize(lambda y:float(y@q@y),initial,jac=lambda y:2*q@y,
-                    method='SLSQP',bounds=[(0,None)]*40,
-                    constraints=[{'type':'eq','fun':lambda y:a@y-1,'jac':lambda y:a},
-                                 {'type':'ineq','fun':lambda y:constraint_matrix@y,
-                                  'jac':lambda y:constraint_matrix}],
-                    options={'maxiter':3000,'ftol':1e-13})
-    if not result.success:
-        raise RuntimeError(result.message)
-    y=result.x
-    # A linearized subproblem gives a global first-order optimality certificate
-    # for this convex QP, rather than relying solely on the solver status.
-    gradient=2*q@y
-    certificate=linprog(gradient,A_ub=-constraint_matrix,b_ub=np.zeros(40),
-                         A_eq=a[None,:],b_eq=[1.0],bounds=[(0,None)]*40,method='highs')
-    assert certificate.success
-    gap=float(gradient@y-certificate.fun)
-    assert gap<1e-6,gap
-    final=budget*y/y.sum()
-    final[np.abs(final)<1e-10]=0
+        sellers=sorted(np.flatnonzero((w>1e-12)&(ineff<=-threshold)),key=lambda i:ineff[i])
+        buyers=sorted(np.flatnonzero((.1-w>1e-12)&(ineff>threshold)),key=lambda i:-ineff[i])
+        accepted=False
+        for seller in sellers:
+            for buyer in buyers:
+                amount=min(increment,w[seller],.1-w[buyer])
+                trial=w.copy();trial[seller]-=amount;trial[buyer]+=amount
+                after,_=metrics(trial)
+                if after['efficiency'] <= before['efficiency']+1e-12:continue
+                steps.append(dict(step=step+1,sell=tickers[seller],buy=tickers[buyer],
+                    weight_transferred=float(amount),sell_signal=signal(ineff[seller],w[seller]),
+                    buy_signal=signal(ineff[buyer],w[buyer]),sell_inefficiency=float(ineff[seller]),
+                    buy_inefficiency=float(ineff[buyer]),
+                    efficiency_before=before['efficiency'],efficiency_after=after['efficiency']))
+                w=trial;accepted=True;break
+            if accepted:break
+        if not accepted:break
+    else:raise RuntimeError('Trade limit reached before stopping rule')
+    final=w.copy()
     assert abs(final.sum()-budget)<1e-9
-    assert (final>=0).all() and (final<=upper+1e-9).all()
+    assert (final>=-1e-12).all() and (final<=upper+1e-9).all()
     assert all(final[i]<=.1+1e-9 for i in range(40) if final[i]>original[i]+1e-9)
+    assert all(x['buy_signal'] in ['Buy','Strong Buy'] and x['sell_signal'] in ['Sell','Strong Sell'] for x in steps)
     final_metrics,ineff=metrics(final)
     assert final_metrics['psi']>0
     assert final_metrics['efficiency']>baseline['efficiency']
@@ -109,10 +90,12 @@ def run(source, output):
     pd.DataFrame(steps).to_csv(output/'guided_steps.csv',index=False)
     summary=dict(source=source.name,baseline=baseline,rebalanced=final_metrics,
         guided_steps=len(steps),guided_efficiency=metrics(w)[0]['efficiency'],
-        convex_optimality_gap=gap,buys=float(np.maximum(final-original,0).sum()),
+        risk_free_rate=rf,trade_increment=increment,buys=float(np.maximum(final-original,0).sum()),
         sells=float(np.maximum(original-final,0).sum()),
         zero_holdings=int((final==0).sum()),
-        method='Report-guided funded swaps followed by convex positive-slope efficiency optimization, with stock allocation and cash held constant.',
+        method='Sequential 1-basis-point funded swaps, ranked by current holding inefficiency. Buy only Buy/Strong Buy and sell only Sell/Strong Sell. Recalculate after every accepted trade.',
+        stopping_rule='Stop when no currently eligible pair improves efficiency with a trade of at most one basis point. This is not a global optimum.',
+        source_issue='Holdings G uses AVERAGE(C:E), and N uses AVERAGE(J:L): Groups 1-3 only. Preserved pending professor confirmation.',
         constraints='No short holdings. Purchases capped at 10%. Existing oversized positions may remain but cannot increase. Cash unchanged.',
         source_date_note='Email says October 21. Report date cells say October 30 and are preserved.',
         transaction_cost_note='The supplied efficiency report has no trade-cost deduction. This is a target-weight rebalance, not an executed whole-share trade ledger.',

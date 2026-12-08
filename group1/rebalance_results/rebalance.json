@@ -9,20 +9,23 @@
     "psi": 0.011208337955990988
   },
   "rebalanced": {
-    "efficiency": 0.5089004871864065,
-    "expected_return": 0.08404897035579713,
-    "volatility": 0.10923227436591486,
-    "sharpe": 0.403259664888405,
-    "cash": 0.0006292219959593837,
-    "psi": 0.11412962379917506
+    "efficiency": 0.315889943176959,
+    "expected_return": 0.08435863304988844,
+    "volatility": 0.10579177115484728,
+    "sharpe": 0.4193013555370084,
+    "cash": 0.0006292219959589396,
+    "psi": 0.008808045680318784
   },
-  "guided_steps": 6,
-  "guided_efficiency": 0.28422238197431626,
-  "convex_optimality_gap": -6.182377165764308e-09,
-  "buys": 0.3517632125471453,
-  "sells": 0.3517632125471455,
-  "zero_holdings": 22,
-  "method": "Report-guided funded swaps followed by convex positive-slope efficiency optimization, with stock allocation and cash held constant.",
+  "guided_steps": 1718,
+  "guided_efficiency": 0.315889943176959,
+  "risk_free_rate": 0.04,
+  "trade_increment": 0.0001,
+  "buys": 0.17140344463113188,
+  "sells": 0.17140344463113166,
+  "zero_holdings": 4,
+  "method": "Sequential 1-basis-point funded swaps, ranked by current holding inefficiency. Buy only Buy/Strong Buy and sell only Sell/Strong Sell. Recalculate after every accepted trade.",
+  "stopping_rule": "Stop when no currently eligible pair improves efficiency with a trade of at most one basis point. This is not a global optimum.",
+  "source_issue": "Holdings G uses AVERAGE(C:E), and N uses AVERAGE(J:L): Groups 1-3 only. Preserved pending professor confirmation.",
   "constraints": "No short holdings. Purchases capped at 10%. Existing oversized positions may remain but cannot increase. Cash unchanged.",
   "source_date_note": "Email says October 21. Report date cells say October 30 and are preserved.",
   "transaction_cost_note": "The supplied efficiency report has no trade-cost deduction. This is a target-weight rebalance, not an executed whole-share trade ledger.",
@@ -31,21 +34,21 @@
       "ticker": "VST",
       "cell": "C61",
       "original_weight": 0.000988289216994,
-      "rebalanced_weight": 0.0,
-      "change": -0.000988289216994,
+      "rebalanced_weight": 0.000988289216994,
+      "change": 0.0,
       "initial_signal": "Sell",
       "initial_inefficiency": -0.024502401097064,
-      "final_inefficiency": -0.025643695349828
+      "final_inefficiency": -0.031667378254667
     },
     {
       "ticker": "VIST",
       "cell": "C62",
       "original_weight": 0.038926923340309,
-      "rebalanced_weight": 0.033755174725147,
-      "change": -0.005171748615162,
+      "rebalanced_weight": 0.038926923340309,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.002139207487112,
-      "final_inefficiency": 0.001648216779536
+      "final_inefficiency": -0.009100143886522
     },
     {
       "ticker": "AEP",
@@ -55,167 +58,167 @@
       "change": 0.024100609366929,
       "initial_signal": "Strong Buy",
       "initial_inefficiency": 0.044533640446437,
-      "final_inefficiency": 0.035031050012586
+      "final_inefficiency": 0.027546073331035
     },
     {
       "ticker": "ETR",
       "cell": "C64",
       "original_weight": 0.098404294420173,
-      "rebalanced_weight": 0.037939034214188,
-      "change": -0.060465260205985,
+      "rebalanced_weight": 0.098404294420173,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.005343379584224,
-      "final_inefficiency": -0.00834752324138
+      "final_inefficiency": -0.022149188810311
     },
     {
       "ticker": "DIS",
       "cell": "C65",
       "original_weight": 0.001045661166874,
-      "rebalanced_weight": 0.0,
-      "change": -0.001045661166874,
+      "rebalanced_weight": 0.001045661166874,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.004404433968309,
-      "final_inefficiency": -0.009497806634814
+      "final_inefficiency": -0.014745724644462
     },
     {
       "ticker": "CMG",
       "cell": "C66",
       "original_weight": 0.001468356794375,
-      "rebalanced_weight": 0.0,
-      "change": -0.001468356794375,
+      "rebalanced_weight": 0.001468356794375,
+      "change": 0.0,
       "initial_signal": "Sell",
       "initial_inefficiency": -0.028635274581345,
-      "final_inefficiency": -0.023142208260196
+      "final_inefficiency": -0.036751927642236
     },
     {
       "ticker": "AMZN",
       "cell": "C67",
       "original_weight": 0.005273783148186,
-      "rebalanced_weight": 0.0,
-      "change": -0.005273783148186,
+      "rebalanced_weight": 0.005273783148186,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.003683388998991,
-      "final_inefficiency": -0.002242748964547
+      "final_inefficiency": -0.013384912526189
     },
     {
       "ticker": "FIX",
       "cell": "C68",
       "original_weight": 0.000787150657707,
-      "rebalanced_weight": 0.0,
-      "change": -0.000787150657707,
+      "rebalanced_weight": 0.000787150657707,
+      "change": 0.0,
       "initial_signal": "Sell",
       "initial_inefficiency": -0.025840218739383,
-      "final_inefficiency": -0.027517891029396
+      "final_inefficiency": -0.033276549888971
     },
     {
       "ticker": "STX",
       "cell": "C69",
       "original_weight": 0.000736943740521,
-      "rebalanced_weight": 0.0,
-      "change": -0.000736943740521,
+      "rebalanced_weight": 0.000736943740521,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.00339799712826,
-      "final_inefficiency": -0.02084033532409
+      "final_inefficiency": -0.008900937156889
     },
     {
       "ticker": "VLO",
       "cell": "C70",
       "original_weight": 0.001112309958118,
-      "rebalanced_weight": 0.028964437442369,
-      "change": 0.027852127484251,
+      "rebalanced_weight": 0.001112309958118,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.002351873585047,
-      "final_inefficiency": -0.008879796471435
+      "final_inefficiency": -0.011347876462923
     },
     {
       "ticker": "CF",
       "cell": "C71",
       "original_weight": 0.029152397080372,
-      "rebalanced_weight": 0.0,
-      "change": -0.029152397080372,
+      "rebalanced_weight": 0.029152397080372,
+      "change": 0.0,
       "initial_signal": "Sell",
       "initial_inefficiency": -0.028001505958464,
-      "final_inefficiency": -0.017994020355556
+      "final_inefficiency": -0.036644139660753
     },
     {
       "ticker": "NTR",
       "cell": "C72",
       "original_weight": 0.002508143060478,
-      "rebalanced_weight": 0.0,
-      "change": -0.002508143060478,
+      "rebalanced_weight": 0.002508143060478,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.003271871241183,
-      "final_inefficiency": 0.002818152486696
+      "final_inefficiency": -0.014306223521206
     },
     {
       "ticker": "LNN",
       "cell": "C73",
       "original_weight": 0.022372793061073,
-      "rebalanced_weight": 0.049766404231389,
-      "change": 0.027393611170316,
+      "rebalanced_weight": 0.064190288021573,
+      "change": 0.0418174949605,
       "initial_signal": "Strong Buy",
       "initial_inefficiency": 0.032020759622245,
-      "final_inefficiency": 0.027870997577138
+      "final_inefficiency": 0.019890866319631
     },
     {
       "ticker": "WDC",
       "cell": "C74",
       "original_weight": 0.000764988365309,
-      "rebalanced_weight": 0.0,
-      "change": -0.000764988365309,
+      "rebalanced_weight": 0.000764988365309,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": 0.013167830736111,
-      "final_inefficiency": -0.001159182953128
+      "final_inefficiency": 0.00780391646391
     },
     {
       "ticker": "ASND",
       "cell": "C75",
       "original_weight": 0.031497529915673,
-      "rebalanced_weight": 0.009354626609868,
-      "change": -0.022142903305806,
+      "rebalanced_weight": 0.031497529915673,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.003041628357912,
-      "final_inefficiency": 0.001226991745467
+      "final_inefficiency": -0.011877192347128
     },
     {
       "ticker": "DOCN",
       "cell": "C76",
       "original_weight": 0.000862581355139,
-      "rebalanced_weight": 0.0,
-      "change": -0.000862581355139,
+      "rebalanced_weight": 0.000862581355139,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": 0.011429265316276,
-      "final_inefficiency": 0.001460386963496
+      "final_inefficiency": 0.006544097978697
     },
     {
       "ticker": "NET",
       "cell": "C77",
       "original_weight": 0.001088740103444,
-      "rebalanced_weight": 0.0,
-      "change": -0.001088740103444,
+      "rebalanced_weight": 0.001088740103444,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.019558578491142,
-      "final_inefficiency": -0.03379852347289
+      "final_inefficiency": -0.025183707407359
     },
     {
       "ticker": "AXON",
       "cell": "C78",
       "original_weight": 0.000770466406978,
-      "rebalanced_weight": 0.00461307969576,
-      "change": 0.003842613288781,
+      "rebalanced_weight": 0.000770466406978,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": 0.014201681800894,
-      "final_inefficiency": 0.008199124471058
+      "final_inefficiency": 0.00891469725396
     },
     {
       "ticker": "NFLX",
       "cell": "C79",
       "original_weight": 0.00082336237625,
-      "rebalanced_weight": 0.0,
-      "change": -0.00082336237625,
+      "rebalanced_weight": 0.00082336237625,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.003655565496236,
-      "final_inefficiency": -0.008043982703125
+      "final_inefficiency": -0.01062352493776
     },
     {
       "ticker": "CMCSA",
@@ -225,47 +228,47 @@
       "change": -0.000844966320037,
       "initial_signal": "Strong Sell",
       "initial_inefficiency": -0.038916144892163,
-      "final_inefficiency": -0.035935952871189
+      "final_inefficiency": -0.050548524383878
     },
     {
       "ticker": "MU",
       "cell": "C81",
       "original_weight": 0.00080560024458,
-      "rebalanced_weight": 0.0,
-      "change": -0.00080560024458,
+      "rebalanced_weight": 0.00080560024458,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": 0.004891440677826,
-      "final_inefficiency": -0.010197728156003
+      "final_inefficiency": 0.000105265830104
     },
     {
       "ticker": "NEM",
       "cell": "C82",
       "original_weight": 0.000874639291735,
-      "rebalanced_weight": 0.0,
-      "change": -0.000874639291735,
+      "rebalanced_weight": 0.000874639291735,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.003398447142012,
-      "final_inefficiency": -0.012190129616785
+      "final_inefficiency": -0.010595852170048
     },
     {
       "ticker": "PGR",
       "cell": "C83",
       "original_weight": 0.101251495095723,
-      "rebalanced_weight": 0.070313446602192,
-      "change": -0.030938048493531,
+      "rebalanced_weight": 0.033030310550009,
+      "change": -0.068221184545714,
       "initial_signal": "Strong Sell",
       "initial_inefficiency": -0.048628439984129,
-      "final_inefficiency": -0.049347661669922
+      "final_inefficiency": -0.062632919802466
     },
     {
       "ticker": "ORKA",
       "cell": "C84",
       "original_weight": 0.000849710030932,
-      "rebalanced_weight": 0.004251110101965,
-      "change": 0.003401400071033,
+      "rebalanced_weight": 0.000849710030932,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.001625952604058,
-      "final_inefficiency": -0.005997743119774
+      "final_inefficiency": -0.006031309202406
     },
     {
       "ticker": "PG",
@@ -275,67 +278,67 @@
       "change": -0.072427777325874,
       "initial_signal": "Strong Sell",
       "initial_inefficiency": -0.063888947407524,
-      "final_inefficiency": -0.057083424454172
+      "final_inefficiency": -0.083568950250072
     },
     {
       "ticker": "F",
       "cell": "C86",
       "original_weight": 0.000798920654958,
-      "rebalanced_weight": 0.0,
-      "change": -0.000798920654958,
+      "rebalanced_weight": 0.000798920654958,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.003855275575613,
-      "final_inefficiency": -0.018946708098512
+      "final_inefficiency": -0.012224306279216
     },
     {
       "ticker": "HPE",
       "cell": "C87",
       "original_weight": 0.031181724068378,
-      "rebalanced_weight": 0.054831381657412,
-      "change": 0.023649657589035,
+      "rebalanced_weight": 0.031181724068378,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": 0.018272600837892,
-      "final_inefficiency": 0.003561480346408
+      "final_inefficiency": 0.011626014159908
     },
     {
       "ticker": "BA",
       "cell": "C88",
       "original_weight": 0.000891038507492,
-      "rebalanced_weight": 0.0,
-      "change": -0.000891038507492,
+      "rebalanced_weight": 0.000891038507492,
+      "change": 0.0,
       "initial_signal": "Strong Sell",
       "initial_inefficiency": -0.030076496662725,
-      "final_inefficiency": -0.030716879343859
+      "final_inefficiency": -0.038867743724612
     },
     {
       "ticker": "HII",
       "cell": "C89",
       "original_weight": 0.044550041191356,
-      "rebalanced_weight": 0.0,
-      "change": -0.044550041191356,
+      "rebalanced_weight": 0.022450041191356,
+      "change": -0.0221,
       "initial_signal": "Strong Sell",
       "initial_inefficiency": -0.031193602672627,
-      "final_inefficiency": -0.013190159419928
+      "final_inefficiency": -0.040128063881901
     },
     {
       "ticker": "AMD",
       "cell": "C90",
       "original_weight": 0.001073718809137,
-      "rebalanced_weight": 0.00337338124453,
-      "change": 0.002299662435393,
+      "rebalanced_weight": 0.001073718809137,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": 0.012572559558218,
-      "final_inefficiency": -0.00186742704614
+      "final_inefficiency": 0.007446651723298
     },
     {
       "ticker": "LLY",
       "cell": "C91",
       "original_weight": 0.049432636310992,
-      "rebalanced_weight": 0.1,
-      "change": 0.050567363689008,
+      "rebalanced_weight": 0.049432636310992,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": 0.010981716235477,
-      "final_inefficiency": -0.019218462447587
+      "final_inefficiency": 0.001742850868777
     },
     {
       "ticker": "WELL",
@@ -345,47 +348,47 @@
       "change": 0.099019257334253,
       "initial_signal": "Strong Buy",
       "initial_inefficiency": 0.036037602099632,
-      "final_inefficiency": 0.004219603571356
+      "final_inefficiency": 0.02114542096245
     },
     {
       "ticker": "NOK",
       "cell": "C93",
       "original_weight": 0.000877306514263,
-      "rebalanced_weight": 0.0,
-      "change": -0.000877306514263,
+      "rebalanced_weight": 0.000877306514263,
+      "change": 0.0,
       "initial_signal": "Sell",
       "initial_inefficiency": -0.021594067790818,
-      "final_inefficiency": -0.021502600825494
+      "final_inefficiency": -0.028281696112447
     },
     {
       "ticker": "MSFT",
       "cell": "C94",
       "original_weight": 0.105150938284392,
       "rebalanced_weight": 0.105150938284392,
-      "change": -1.38777878078145e-17,
+      "change": 0.0,
       "initial_signal": "Strong Buy",
       "initial_inefficiency": 0.029999896910057,
-      "final_inefficiency": 0.030374804166354
+      "final_inefficiency": 0.019207855558542
     },
     {
       "ticker": "GOOGL",
       "cell": "C95",
       "original_weight": 0.043909238965664,
-      "rebalanced_weight": 0.001275905971386,
-      "change": -0.042633332994278,
+      "rebalanced_weight": 0.043909238965664,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.002505537939244,
-      "final_inefficiency": 0.007798563274411
+      "final_inefficiency": -0.013643762904556
     },
     {
       "ticker": "COST",
       "cell": "C96",
       "original_weight": 0.021868703175979,
-      "rebalanced_weight": 0.0,
-      "change": -0.021868703175979,
+      "rebalanced_weight": 0.021868703175979,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.004745259239744,
-      "final_inefficiency": -0.005106500374553
+      "final_inefficiency": -0.018761951830797
     },
     {
       "ticker": "HD",
@@ -395,17 +398,17 @@
       "change": -0.000972528640462,
       "initial_signal": "Strong Sell",
       "initial_inefficiency": -0.043495480494078,
-      "final_inefficiency": -0.04490889371796
+      "final_inefficiency": -0.055853592501655
     },
     {
       "ticker": "KO",
       "cell": "C98",
       "original_weight": 0.006836987799044,
-      "rebalanced_weight": 0.09000781494774,
-      "change": 0.083170827148696,
+      "rebalanced_weight": 0.0,
+      "change": -0.006836987799044,
       "initial_signal": "Strong Sell",
       "initial_inefficiency": -0.063867279527685,
-      "final_inefficiency": -0.076284842730366
+      "final_inefficiency": -0.083644376606462
     },
     {
       "ticker": "JNJ",
@@ -415,17 +418,17 @@
       "change": 0.00646608296945,
       "initial_signal": "Strong Buy",
       "initial_inefficiency": 0.046924916751573,
-      "final_inefficiency": 0.032142892358986
+      "final_inefficiency": 0.029406759854837
     },
     {
       "ticker": "BRK-B",
       "cell": "C100",
       "original_weight": 0.105774042275703,
       "rebalanced_weight": 0.105774042275703,
-      "change": -1.38777878078145e-17,
+      "change": 0.0,
       "initial_signal": null,
       "initial_inefficiency": -0.005172483575572,
-      "final_inefficiency": -0.009189140097253
+      "final_inefficiency": -0.027720587828446
     }
   ]
 }
