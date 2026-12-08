@@ -1,5 +1,6 @@
 """Staged long-only maximum Sharpe portfolios and efficient frontiers."""
 from pathlib import Path
+import argparse
 import json
 import numpy as np
 import pandas as pd
@@ -16,8 +17,9 @@ def check_weights(w, lower, upper):
         raise ValueError('Portfolio violates budget or active bounds')
 
 
-def max_sharpe(mu, cov, lower, upper):
-    """Zero risk-free rate: convex QP in y = w / (mu @ w)."""
+def max_sharpe(mu, cov, lower, upper, risk_free_rate=0):
+    """Convex QP in y = w / ((mu - risk_free_rate) @ w)."""
+    mu=mu-risk_free_rate
     n = len(mu)
     feasible = linprog(-mu, A_eq=np.ones((1, n)), b_eq=[1],
                       bounds=list(zip(lower, upper)), method='highs')
@@ -53,10 +55,10 @@ def min_variance(mu, cov, lower, upper, initial, target=None):
     return result.x
 
 
-def metrics(w, mu, cov):
+def metrics(w, mu, cov, risk_free_rate=0):
     """Annual return and risk from an already annualized covariance matrix."""
     ret, risk = float(mu @ w), float(np.sqrt(w @ cov @ w))
-    return dict(expected_return=ret, risk=risk, sharpe=ret/risk,
+    return dict(expected_return=ret, risk=risk, sharpe=(ret-risk_free_rate)/risk,
                 weight_sum=float(w.sum()), min_weight=float(w.min()),
                 max_weight=float(w.max()),
                 outside_band=int(((w < FLOOR-TOL) | (w > CAP+TOL)).sum()))
@@ -83,8 +85,8 @@ def maximum_return_portfolio(mu, cov, lower, upper):
     raise ValueError('Infeasible maximum-return bounds')
 
 
-def run():
-    inputs, output = HERE/'portfolio_inputs', HERE/'portfolio_results'
+def run(risk_free_rate=0.04, output=None):
+    inputs, output = HERE/'portfolio_inputs', output or HERE/'portfolio_results_rf4'
     frame = pd.read_csv(inputs/'xrd_covariance.csv', index_col=0)
     tickers = list(frame.index)
     if len(set(tickers)) != len(tickers) or list(frame.columns) != tickers:
@@ -100,8 +102,8 @@ def run():
     lower, upper = np.zeros(n), np.ones(n)
     stages, weights, frontiers = [], [], []
     for stage in range(2*n+1):
-        w = max_sharpe(mu, cov, lower, upper)
-        stats = metrics(w, mu, cov)
+        w = max_sharpe(mu, cov, lower, upper,risk_free_rate)
+        stats = metrics(w, mu, cov,risk_free_rate)
         stages.append(dict(stage=stage, caps=int((upper == CAP).sum()),
                            floors=int((lower == FLOOR).sum()), **stats))
         for i, ticker in enumerate(tickers):
@@ -129,7 +131,7 @@ def run():
                 candidate = min_variance(mu, cov, lower, upper, initial, target)
                 label = ''
             frontiers.append(dict(stage=stage, point=point+1, label=label,
-                **metrics(candidate, mu, cov), **dict(zip(tickers, map(float, candidate)))))
+                **metrics(candidate, mu, cov,risk_free_rate), **dict(zip(tickers, map(float, candidate)))))
         print(f'Stage {stage}: {stats}, caps={stages[-1]["caps"]}, floors={stages[-1]["floors"]}')
         if stats['outside_band'] == 0:
             break
@@ -141,7 +143,7 @@ def run():
     annual_frame.to_csv(output/'annual_xrd_covariance.csv')
     for name, rows in [('stages',stages),('weights',weights),('frontiers',frontiers)]:
         pd.DataFrame(rows).to_csv(output/f'{name}.csv',index=False)
-    metadata = dict(risk_free_rate=0, floor=FLOOR, cap=CAP, tolerance=TOL,
+    metadata = dict(risk_free_rate=risk_free_rate, floor=FLOOR, cap=CAP, tolerance=TOL,
         periods_per_year=PERIODS_PER_YEAR,
         risk_basis='Annual covariance = 13 * supplied four-week XRD, constructed before optimization. Risk = sqrt(w.T @ annual_XRD @ w).',
         expected_return_basis='Official initial forecasts interpreted as annual expected returns.',
@@ -152,4 +154,8 @@ def run():
 
 
 if __name__ == '__main__':
-    run()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--risk-free-rate',type=float,default=.04)
+    parser.add_argument('--output',type=Path,default=HERE/'portfolio_results_rf4')
+    args=parser.parse_args()
+    run(args.risk_free_rate,args.output)

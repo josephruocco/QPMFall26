@@ -6,6 +6,12 @@ from portfolio_performance import purchases
 
 
 class PortfolioTests(unittest.TestCase):
+    def test_four_percent_tangency_uses_excess_returns(self):
+        mu=np.array([.07,.09,.08]);cov=np.diag([.04,.09,.02]);rf=.04
+        expected=np.linalg.solve(cov,mu-rf);expected/=expected.sum()
+        got=max_sharpe(mu,cov,np.zeros(3),np.ones(3),rf)
+        np.testing.assert_allclose(got,expected,atol=1e-7)
+        self.assertAlmostEqual(metrics(got,mu,cov,rf)['sharpe'],(got@mu-rf)/np.sqrt(got@cov@got))
     def test_annual_risk_and_sharpe(self):
         result = metrics(np.array([.5,.5]),np.array([.08,.10]),13*np.diag([.01,.03]))
         self.assertAlmostEqual(result['expected_return'],.09)
